@@ -140,6 +140,24 @@ TS-WER (%) and selection accuracy (%) on the 1000 Libri2Mix test examples DiCoW 
 | Audio prefix + full fine-tuning, fixed 5 s | 11.2 | 10.0 | 12.6 | 97.1 |
 | WavLM front-end + full fine-tuning, fixed 5 s | 6.6 | 5.3 | 8.2 | 97.5 |
 
+## Comparison with DiCoW on AMI
+
+TS-WER (%) on all 2,676 AMI test windows and on the 1,779 windows of the same/other-session comparison (our systems with a same-session enrollment there), with 95% bootstrap intervals; selection accuracy (%) on all windows. DiCoW gets oracle diarization from the word timings and has AMI in its training data; our systems get only the enrollment.
+
+| system | all windows | all CI low | all CI high | 1,779 windows | 1,779 CI low | 1,779 CI high | sel (all) |
+|---|---|---|---|---|---|---|---|
+| DiCoW v3.2 (oracle diarization, large-v3-turbo) | 24.8 | 23.0 | 26.9 | 22.4 | 20.4 | 24.9 | 91.7 |
+| Whisper zero-shot, mixture only | 79.5 | 76.3 | 82.9 | 71.1 | 67.2 | 75.2 | 55.3 |
+| No conditioning + LoRA | 115.7 | 109.0 | 122.5 |  |  |  | 58.8 |
+| WavLM x-vector + LoRA | 91.5 | 85.4 | 97.5 | 77.9 | 71.5 | 85.0 | 68.1 |
+| Audio prefix + LoRA, fixed 5 s | 90.0 | 84.2 | 95.9 | 80.6 | 74.0 | 87.4 | 68.6 |
+| Audio prefix + LoRA, random 1-10 s (main) | 77.3 | 72.8 | 82.2 | 67.1 | 61.9 | 72.6 | 68.4 |
+| Main + ranking loss | 79.7 | 74.6 | 85.0 | 68.2 | 62.7 | 74.4 | 69.7 |
+| Main + 30% three-speaker mixtures | 68.2 | 64.2 | 72.7 | 62.1 | 57.2 | 67.3 | 72.5 |
+| Main + AMI fine-tuning | 33.6 | 30.9 | 36.7 | 25.5 | 23.0 | 28.1 | 87.8 |
+| Audio prefix + full fine-tuning, fixed 5 s | 78.6 | 73.8 | 83.7 | 69.7 | 64.6 | 75.4 | 68.6 |
+| WavLM front-end + full fine-tuning, fixed 5 s | 95.0 | 89.7 | 100.8 | 80.6 | 74.5 | 86.4 | 64.8 |
+
 ## Position and text prompt (main model, Libri2Mix)
 
 TS-WER (%). The first three rows use the 5,996 examples that fit a 10 s enrollment.
@@ -158,5 +176,7 @@ Plain Whisper-small on long LibriSpeech test-clean chapters, decoded in windows 
 
 | windowing | window (s) | windows | WER | deletions | decode s |
 |---|---|---|---|---|---|
+| whole utterances per window | 30 | 716 | 3.0 | 0.5 | 108.8 |
+| whole utterances per window | 24.5 | 900 | 3.4 | 0.8 | 106.8 |
 | fixed cuts (window can end inside speech) | 30 | 631 | 24.6 | 22.3 | 83.6 |
 | fixed cuts (window can end inside speech) | 24.5 | 763 | 3.7 | 0.7 | 89.7 |

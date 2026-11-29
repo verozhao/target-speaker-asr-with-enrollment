@@ -439,3 +439,51 @@ def test_ami_train_sessions(tmp_path):
         (tmp_path / "words" / f"{s}.A.words.xml").write_text("<nite/>")
         (tmp_path / "words" / f"{s}.B.words.xml").write_text("<nite/>")
     assert train_sessions(str(tmp_path)) == ["EN2001a", "ES2002a", "TS3005b"]
+
+
+def test_context_windows_keep_utterances_whole():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("cc", os.path.join(os.path.dirname(__file__), "..", "scripts", "context_cost.py"))
+    cc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cc)
+    sr = SAMPLE_RATE
+    parts = [(np.ones(int(d * sr), np.float32) * (i + 1), f"u{i}") for i, d in enumerate([8, 9, 7, 12, 3, 20])]
+    for w in (30.0, 24.5):
+        n = int(w * sr)
+        wins = cc.pack_windows(parts, n)
+        assert all(len(x) <= n for x in wins)
+        # every utterance appears exactly once, whole, in order, and each window ends with a pause
+        seen = [v for x in wins for v in np.unique(x[x > 0]).tolist()]
+        assert seen == [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
+        assert all(not x[-cc.PAUSE:].any() for x in wins)
+    cut = cc.cut_windows(parts, int(30.0 * sr))
+    assert sum(len(x) for x in cut) == sum(len(a) + cc.PAUSE for a, _ in parts)
+
+
+def test_bootstrap_ci_paired(tmp_path):
+    import importlib.util
+    import json as js
+
+    spec = importlib.util.spec_from_file_location("bci", os.path.join(os.path.dirname(__file__), "..", "scripts", "bootstrap_ci.py"))
+    bci = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bci)
+
+    def write(path, errs):
+        with open(path, "w") as f:
+            for i, e in enumerate(errs):
+                f.write(js.dumps({"id": f"x{i}", "errors_target": {"sub": e, "del": 0, "ins": 0, "ref_words": 10},
+                                  "wer_per_speaker": [0.1, 0.9], "follows_enrolled": e < 5}) + "\n")
+    write(tmp_path / "a.hyps.jsonl", [1] * 200)
+    write(tmp_path / "b.hyps.jsonl", [2] * 200)
+    ra, rb = bci.load(str(tmp_path / "a.hyps.jsonl")), bci.load(str(tmp_path / "b.hyps.jsonl"))
+    keys = sorted(ra)
+    ea, na, ma, fa = bci.arrays(ra, keys)
+    eb, nb, mb, fb = bci.arrays(rb, keys)
+    assert abs(bci.wer(ea, na) - 10.0) < 1e-9 and abs(bci.wer(eb, nb) - 20.0) < 1e-9
+    idx = bci.boot_idx(len(keys), 500, 0)
+    d = bci.wer(eb, nb, idx) - bci.wer(ea, na, idx)
+    assert np.allclose(d, 10.0)  # identical per-example gap -> no spread
+    assert abs(bci.sel(ma, fa) - 100.0) < 1e-9
+    sub = bci.load(str(tmp_path / "b.hyps.jsonl"), ids={"x0", "x1"})
+    assert sorted(sub) == ["x0", "x1"]

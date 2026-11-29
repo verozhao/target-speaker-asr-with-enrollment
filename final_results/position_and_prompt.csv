@@ -1,0 +1,6 @@
+test,TS-WER
+mixture at the usual position,8.45
+whole input shifted 2 s later,9.39
+whole input shifted 5 s later,11.28
+enrollment after the mixture,101.57
+enrollment + text prompt,8.56

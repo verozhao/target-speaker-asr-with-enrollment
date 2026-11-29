@@ -1,0 +1,13 @@
+system,L2 TS-WER,L2 CI low,L2 CI high,L2 sel,L3 TS-WER,L3 sel,AMI same,AMI other,AMI all,switch,ran on
+"Whisper zero-shot, mixture only",70.28,68.27,72.45,49.98,111.83,33.17,71.06,,79.50,,zero-shot
+"Whisper zero-shot, untrained audio prefix",126.26,123.50,129.10,54.27,150.81,35.51,,,116.22,,zero-shot
+"Whisper zero-shot, clean target source (topline)",3.41,3.25,3.59,100.00,3.53,100.00,,,,,zero-shot
+No conditioning + LoRA,65.49,63.86,67.20,49.98,102.12,33.11,,,115.73,,cluster
+WavLM x-vector + LoRA,25.98,24.83,27.20,83.37,70.50,59.04,77.91,78.90,91.53,69.40,cluster
+"Audio prefix + LoRA, fixed 5 s",18.49,17.74,19.26,94.55,53.81,74.59,80.57,80.42,89.97,89.33,cloud
+"Audio prefix + LoRA, random 1-10 s (main)",8.45,8.00,8.94,98.08,46.92,78.57,67.11,71.29,77.34,96.17,cloud
+Main + ranking loss,8.09,7.69,8.51,98.57,46.24,78.98,68.20,64.59,79.74,97.13,cluster
+Main + 30% three-speaker mixtures,8.39,7.96,8.87,98.12,26.23,93.13,62.08,64.31,68.15,96.23,cluster
+Main + AMI fine-tuning,12.48,11.61,13.40,96.95,50.45,81.46,25.51,30.43,33.57,93.90,cloud
+"Audio prefix + full fine-tuning, fixed 5 s",12.35,11.74,13.06,96.78,48.26,78.59,69.71,71.03,78.62,93.57,cloud
+"WavLM front-end + full fine-tuning, fixed 5 s",5.67,5.24,6.15,98.12,36.19,79.46,80.57,82.54,94.99,96.27,cloud

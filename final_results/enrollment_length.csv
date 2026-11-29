@@ -1,0 +1,10 @@
+system,1 s,2 s,5 s,10 s
+No conditioning + LoRA,,,,
+WavLM x-vector + LoRA,30.38,26.32,26.01,25.96
+"Audio prefix + LoRA, fixed 5 s",70.52,54.68,18.51,75.56
+"Audio prefix + LoRA, random 1-10 s (main)",10.81,9.39,8.45,8.28
+Main + ranking loss,10.38,8.91,8.09,7.89
+Main + 30% three-speaker mixtures,10.90,9.47,8.55,8.19
+Main + AMI fine-tuning,17.27,15.57,12.49,12.16
+"Audio prefix + full fine-tuning, fixed 5 s",38.79,21.91,12.37,67.26
+"WavLM front-end + full fine-tuning, fixed 5 s",8.49,6.58,5.67,5.49

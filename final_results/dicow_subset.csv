@@ -1,0 +1,11 @@
+system,TS-WER,CI low,CI high,sel
+"DiCoW v3.2 (oracle diarization, large-v3-turbo)",4.54,3.94,5.19,99.10
+No conditioning + LoRA,64.58,60.20,68.80,51.10
+WavLM x-vector + LoRA,23.68,21.04,26.56,85.50
+"Audio prefix + LoRA, fixed 5 s",17.25,15.47,19.05,95.00
+"Audio prefix + LoRA, random 1-10 s (main)",8.01,6.96,9.26,98.30
+Main + ranking loss,7.90,6.89,9.06,98.70
+Main + 30% three-speaker mixtures,8.42,7.29,9.78,97.90
+Main + AMI fine-tuning,12.23,10.20,15.26,96.90
+"Audio prefix + full fine-tuning, fixed 5 s",11.24,9.98,12.63,97.10
+"WavLM front-end + full fine-tuning, fixed 5 s",6.64,5.31,8.24,97.50

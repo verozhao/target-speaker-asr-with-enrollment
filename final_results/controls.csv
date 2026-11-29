@@ -1,0 +1,10 @@
+system,target,silence,absent speaker,no enrollment,identical after swap,switch
+No conditioning + LoRA,49.98,,,,,
+WavLM x-vector + LoRA,83.37,49.98,49.70,49.98,16.87,69.40
+"Audio prefix + LoRA, fixed 5 s",94.55,52.17,49.03,47.07,1.30,89.33
+"Audio prefix + LoRA, random 1-10 s (main)",98.08,49.93,48.95,49.98,1.07,96.17
+Main + ranking loss,98.57,50.05,49.20,49.97,0.73,97.13
+Main + 30% three-speaker mixtures,98.12,49.93,49.42,49.87,1.13,96.23
+Main + AMI fine-tuning,96.95,49.77,48.62,48.78,1.23,93.90
+"Audio prefix + full fine-tuning, fixed 5 s",96.78,51.27,49.68,49.83,1.80,93.57
+"WavLM front-end + full fine-tuning, fixed 5 s",98.12,49.78,49.88,50.00,1.93,96.27

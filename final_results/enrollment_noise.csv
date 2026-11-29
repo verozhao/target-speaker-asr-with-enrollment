@@ -1,0 +1,10 @@
+system,SNR 20 dB,SNR 10 dB,SNR 5 dB,SNR 0 dB
+No conditioning + LoRA,,,65.49,
+WavLM x-vector + LoRA,27.33,28.29,30.19,34.52
+"Audio prefix + LoRA, fixed 5 s",25.09,27.60,30.49,37.10
+"Audio prefix + LoRA, random 1-10 s (main)",16.29,19.96,23.92,30.31
+Main + ranking loss,15.02,18.18,21.83,27.07
+Main + 30% three-speaker mixtures,16.83,22.61,29.94,45.05
+Main + AMI fine-tuning,23.80,29.37,36.29,48.16
+"Audio prefix + full fine-tuning, fixed 5 s",19.34,22.66,25.88,31.55
+"WavLM front-end + full fine-tuning, fixed 5 s",17.64,21.31,27.32,37.39

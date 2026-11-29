@@ -1,0 +1,3 @@
+windowing,window (s),windows,WER,deletions,decode s
+fixed cuts (window can end inside speech),30,631,24.60,22.32,83.60
+fixed cuts (window can end inside speech),24.5,763,3.71,0.71,89.70

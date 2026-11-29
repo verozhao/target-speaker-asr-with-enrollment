@@ -1,0 +1,33 @@
+comparison,difference,CI low,CI high,p,clear,n,same machine
+random vs fixed enrollment length,-10.05,-10.74,-9.36,0.000,yes,6000,yes
+main vs x-vector baseline,-17.54,-18.66,-16.43,0.000,yes,6000,no
+"ranking loss vs main, Libri2Mix",-0.36,-0.63,-0.11,0.004,yes,6000,no
+"ranking loss vs main, Libri3Mix",-0.68,-1.74,0.55,0.256,no,9000,no
+"ranking loss vs main, AMI same session",1.10,-3.98,6.69,0.671,no,1779,no
+"three-speaker training vs main, Libri3Mix",-20.69,-21.76,-19.65,0.000,yes,9000,no
+"three-speaker training vs main, Libri2Mix",-0.05,-0.35,0.25,0.726,no,6000,no
+"three-speaker training vs main, AMI same session",-5.03,-10.09,0.21,0.057,no,1779,no
+full fine-tuning vs LoRA (fixed 5 s),-6.14,-6.90,-5.39,0.000,yes,6000,yes
+"WavLM front-end vs full fine-tuning, Libri2Mix",-6.69,-7.39,-6.07,0.000,yes,6000,yes
+"WavLM front-end vs full fine-tuning, Libri3Mix",-12.07,-13.14,-11.07,0.000,yes,9000,yes
+"WavLM front-end vs full fine-tuning, AMI same session",10.86,4.34,16.64,0.001,yes,1779,yes
+"AMI fine-tuning vs main, AMI same session",-41.60,-46.97,-36.63,0.000,yes,1779,yes
+"AMI fine-tuning vs main, Libri2Mix",4.03,3.22,4.95,0.000,yes,6000,yes
+"other vs same session enrollment, AMI (main)",4.18,-0.50,9.13,0.073,no,1779,yes
+"other vs same session enrollment, AMI (AMI fine-tuned)",4.92,1.84,7.97,0.003,yes,1779,yes
+"other vs same session enrollment, AMI (fixed 5 s)",-0.14,-6.28,5.85,0.971,no,1779,yes
+"other vs same session enrollment, AMI (x-vector)",0.99,-4.18,6.35,0.700,no,1779,yes
+"[random] mixture-only augmentation vs none, noisy enrollment",-5.54,-6.65,-4.47,0.000,yes,6000,yes
+"[random] independent vs shared room, noisy enrollment",-1.40,-1.98,-0.84,0.000,yes,6000,yes
+"[random] mixture-only augmentation vs none, noisy mixture",-16.72,-18.18,-15.32,0.000,yes,6000,yes
+"[random] independent vs shared room, noisy mixture",-2.78,-3.95,-1.75,0.000,yes,6000,yes
+"[random] mixture-only augmentation vs none, both noisy",-11.79,-13.61,-10.13,0.000,yes,6000,yes
+"[random] independent vs shared room, both noisy",-1.84,-3.21,-0.60,0.006,yes,6000,yes
+"[random] independent-room augmentation vs none, clean",0.67,0.32,1.03,0.000,yes,6000,yes
+"[fixed] mixture-only augmentation vs none, noisy enrollment",-5.01,-6.10,-3.77,0.000,yes,6000,no
+"[fixed] independent vs shared room, noisy enrollment",-2.90,-3.92,-2.06,0.000,yes,6000,yes
+"[fixed] mixture-only augmentation vs none, noisy mixture",-14.31,-16.36,-12.16,0.000,yes,6000,yes
+"[fixed] independent vs shared room, noisy mixture",-3.45,-4.55,-2.30,0.000,yes,6000,yes
+"[fixed] mixture-only augmentation vs none, both noisy",-12.68,-15.11,-10.39,0.000,yes,6000,yes
+"[fixed] independent vs shared room, both noisy",-1.72,-2.87,-0.52,0.010,yes,6000,yes
+"[fixed] independent-room augmentation vs none, clean",-0.17,-0.65,0.33,0.522,no,6000,no

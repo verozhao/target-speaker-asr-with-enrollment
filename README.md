@@ -1,5 +1,43 @@
 # Audio Enrollment Prompting for Target-Speaker ASR with Whisper
 
+Whisper-small learns to recognize only one chosen speaker in overlapped speech from a short audio clip of that speaker placed in front of the mixture, with no speaker encoder and no diarization.
+
+Updated 2026-11-29: final results.
+
+**How it works.** The input is `[enrollment clip | 0.5 s silence | mixture]` inside Whisper's 30 s window, and the model is fine-tuned (LoRA) to output only the enrolled speaker's words.
+
+**Results** (TS-WER in %, lower is better; all numbers with intervals in [`final_results/tables.md`](final_results/tables.md)):
+
+| System | Libri2Mix (2 speakers) | Libri3Mix (3 speakers) | AMI (real conversations) |
+|---|---|---|---|
+| Whisper-small, no enrollment | 70.3 | 111.8 | 71.1 |
+| WavLM speaker embedding + LoRA | 26.0 | 70.5 | 77.9 |
+| Audio enrollment, fixed 5 s | 18.5 | 53.8 | 80.6 |
+| **Audio enrollment, random 1-10 s (main)** | 8.4 | 46.9 | 67.1 |
+| Main + three-speaker training | 8.4 | **26.2** | 62.1 |
+| Main + AMI fine-tuning | 12.5 | 50.5 | **25.5** |
+| WavLM front-end instead of Whisper's | **5.7** | 36.2 | 80.6 |
+| DiCoW (oracle diarization, 3x larger) | 4.5 | - | 22.4 |
+
+**What we found.**
+- The model follows the enrollment: swapping it to the other speaker switches 96% of outputs, and a silent or absent-speaker enrollment drops speaker choice to chance (50%).
+- Training with random enrollment lengths removes a position shortcut: the fixed 5 s model fails with 1 s or 10 s enrollments (70.5% / 75.6%), the random-length model does not (10.8% / 8.3%).
+- Under noisy enrollments, augmenting the enrollment with an independently drawn room works best (23.9% -> 12.0%).
+
+**Run it** (GPU cluster, details in the sections below):
+
+```bash
+bash scripts/run.sh prefetch                      # download the models once
+bash scripts/run.sh data && bash scripts/run.sh prep     # corpora and test lists
+bash scripts/run.sh train_len_ablation            # main model (random 1-10 s enrollment)
+bash scripts/run.sh eval exp/prefix_len1to10/best # all 21 tests of one model
+python scripts/make_tables.py --results results --out final_results
+```
+
+Libri2Mix: 6,000 test examples (DiCoW: a 1,000-example subset). AMI: the 1,779 windows with a 5 s same-session enrollment. Setup behind the numbers: [`final_results/README.md`](final_results/README.md).
+
+---
+
 11-751/18-781 course project. Whisper-small is fine-tuned (LoRA or full) to transcribe
 only the enrolled speaker of a multi-talker mixture. A short enrollment clip of that
 speaker sits next to the mixture inside Whisper's 30 s window, so no diarization masks

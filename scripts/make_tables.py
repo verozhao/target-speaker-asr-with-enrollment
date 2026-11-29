@@ -135,7 +135,8 @@ def main():
                      sw["switch_rate"] if sw else None, R.machine(f"{run}_{L2}")])
     md.append(write(a.out, "main", "Main results",
                     "TS-WER (%) and selection accuracy (%) with a 5 s enrollment. Libri2Mix: 6,000 test examples, "
-                    "Libri3Mix: 9,000 (three speakers, unseen in training), AMI: 1,779 windows where both enrollments "
+                    "Libri3Mix: 9,000 (three speakers; only the three-speaker-training row saw three-speaker mixtures), "
+                    "AMI: 1,779 windows where both enrollments "
                     "reach 5 s (same session / other session), and all 2,676 windows. Switch: % of outputs that "
                     "follow the other speaker when the two enrollments are swapped. 95% bootstrap interval for Libri2Mix.",
                     ["system", "L2 TS-WER", "L2 CI low", "L2 CI high", "L2 sel", "L3 TS-WER", "L3 sel",

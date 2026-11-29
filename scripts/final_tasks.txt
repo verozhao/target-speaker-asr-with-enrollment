@@ -1,0 +1,17 @@
+# Final experiments, most important first (for scripts/feed_jobs.sh).
+# name|waits for|command   ($DATA, $EXP, $RESULTS and $MODEL come from config.sh in the job)
+i-random||bash scripts/run.sh eval $EXP/prefix_len1to10/best
+i-base||bash scripts/run.sh eval_baselines
+t-amift||bash scripts/run.sh train_ami
+i-amift|t-amift|bash scripts/run.sh eval $EXP/ami_ft/best
+i-wavlm||bash scripts/run.sh eval $EXP/wavlm/best
+i-fixed||bash scripts/run.sh eval $EXP/prefix/best
+i-explore||bash scripts/run.sh explore $EXP/prefix_len1to10/best
+i-rank||bash scripts/run.sh eval $EXP/prefix_len1to10_rank/best
+i-3spk||bash scripts/run.sh eval $EXP/prefix_len1to10_3spk/best
+t-fullft||bash scripts/run.sh train_fullft
+i-fullft|t-fullft|bash scripts/run.sh eval $EXP/prefix_fullft/best
+t-augmix||python scripts/train.py --train-index $DATA/librispeech_960_index.json --dev-manifest $DATA/libri2mix_dev.jsonl --model $MODEL --enroll-min 1 --enroll-max 10 --noise-list $DATA/aug/noise_train.txt --rir-list $DATA/aug/rir_train.txt --aug mix_only --out-dir $EXP/prefix_len1to10_aug_mix_only
+t-augshared||python scripts/train.py --train-index $DATA/librispeech_960_index.json --dev-manifest $DATA/libri2mix_dev.jsonl --model $MODEL --enroll-min 1 --enroll-max 10 --noise-list $DATA/aug/noise_train.txt --rir-list $DATA/aug/rir_train.txt --aug both_shared --out-dir $EXP/prefix_len1to10_aug_both_shared
+t-augindep||python scripts/train.py --train-index $DATA/librispeech_960_index.json --dev-manifest $DATA/libri2mix_dev.jsonl --model $MODEL --enroll-min 1 --enroll-max 10 --noise-list $DATA/aug/noise_train.txt --rir-list $DATA/aug/rir_train.txt --aug both_indep --out-dir $EXP/prefix_len1to10_aug_both_indep
+i-perturbed|t-augmix,t-augshared,t-augindep|for ck in prefix_len1to10 prefix_len1to10_aug_mix_only prefix_len1to10_aug_both_shared prefix_len1to10_aug_both_indep prefix prefix_aug_mix_only prefix_aug_both_shared prefix_aug_both_indep; do for c in clean enroll_perturbed mix_perturbed both_perturbed; do python scripts/evaluate.py --manifest $DATA/libri2mix_test.jsonl --ckpt $EXP/$ck/best --condition $c --noise-list $DATA/aug/noise_test.txt --rir-list $DATA/aug/rir_test.txt --out-dir $RESULTS; done; done

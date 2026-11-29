@@ -76,6 +76,8 @@ def parse_args():
                    help="keep examples whose manifest field is true, e.g. enroll_full_both (AMI)")
     p.add_argument("--max-examples", type=int, default=None)
     p.add_argument("--tag", default=None)
+    p.add_argument("--skip-existing", action="store_true",
+                   help="do nothing if this run's summary already exists (also TSASR_SKIP_EXISTING=1)")
     return p.parse_args()
 
 
@@ -94,6 +96,30 @@ def attach_interferer(examples):
         if sib is not None and j != e["target_index"]:
             out.append({**e, "interferer_enrollment": sib["enrollment"], "enrolled_index": j})
     return out
+
+
+def make_tag(a, system, trained):
+    """Output name of one run; it depends only on the arguments and the checkpoint."""
+    run_name = (os.path.basename(os.path.dirname(system.rstrip("/"))) + "-" + os.path.basename(system)) \
+        if a.ckpt else system
+    parts = [run_name, os.path.splitext(os.path.basename(a.manifest))[0], a.condition, a.enroll_mode,
+             f"enr{a.enroll_dur:g}s"]
+    if a.enroll_field != "enrollment":
+        parts.append(a.enroll_field.replace("enrollment_", ""))
+    if a.condition != "clean":
+        parts.append(f"snr{a.snr:g}" + ("" if not a.no_reverb else "-norev") + ("" if not a.no_noise else "-nonoise"))
+    if a.fit_dur != 5.0:
+        parts.append(f"fit{a.fit_dur:g}")
+    parts += [k.replace("_", "") for k in a.require_key]
+    if a.position and a.position != trained.get("position", "prefix"):
+        parts.append(a.position)
+    if a.lead_sec:
+        parts.append(f"lead{a.lead_sec:g}")
+    if a.text_prompt:
+        parts.append("textprompt")
+    if a.num_beams > 1:
+        parts.append(f"beam{a.num_beams}")
+    return a.tag or "_".join(parts)
 
 
 def main():
@@ -118,6 +144,11 @@ def main():
         conditioning, input_kind = ZERO_SHOT[a.system]
         model = TSWhisper(a.model, conditioning=conditioning, use_lora=False)
         model_name, system = a.model, a.system
+    tag = make_tag(a, system, trained)
+    if (a.skip_existing or os.environ.get("TSASR_SKIP_EXISTING") == "1") and \
+            os.path.exists(os.path.join(a.out_dir, tag + ".summary.json")):
+        print(json.dumps({"tag": tag, "skipped": "summary exists"}))
+        return
     gap = a.gap if a.gap is not None else trained.get("gap", 0.5)
     position = a.position or trained.get("position", "prefix")
     model.to(device).eval()
@@ -155,26 +186,6 @@ def main():
     t0 = time.time()
     hyps = decode(model, dl, tok, device, dtype, spk_enc, num_beams=a.num_beams, prompt_ids=prompt_ids)
     recs, summ = score(ex, hyps, a.enroll_mode)
-    run_name = (os.path.basename(os.path.dirname(system.rstrip("/"))) + "-" + os.path.basename(system)) \
-        if a.ckpt else system
-    parts = [run_name, os.path.splitext(os.path.basename(a.manifest))[0], a.condition, a.enroll_mode,
-             f"enr{a.enroll_dur:g}s"]
-    if a.enroll_field != "enrollment":
-        parts.append(a.enroll_field.replace("enrollment_", ""))
-    if a.condition != "clean":
-        parts.append(f"snr{a.snr:g}" + ("" if not a.no_reverb else "-norev") + ("" if not a.no_noise else "-nonoise"))
-    if a.fit_dur != 5.0:
-        parts.append(f"fit{a.fit_dur:g}")
-    parts += [k.replace("_", "") for k in a.require_key]
-    if a.position and a.position != trained.get("position", "prefix"):
-        parts.append(a.position)
-    if a.lead_sec:
-        parts.append(f"lead{a.lead_sec:g}")
-    if a.text_prompt:
-        parts.append("textprompt")
-    if a.num_beams > 1:
-        parts.append(f"beam{a.num_beams}")
-    tag = a.tag or "_".join(parts)
     summ.update({"system": system, "manifest": a.manifest, "condition": a.condition, "enroll_dur": a.enroll_dur,
                  "enroll_field": a.enroll_field, "fit_dur": a.fit_dur, "gap": gap, "position": position,
                  "lead_sec": a.lead_sec, "frontend": frontend, "text_prompt": a.text_prompt,

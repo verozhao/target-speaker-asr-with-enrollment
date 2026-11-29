@@ -161,3 +161,27 @@ python scripts/evaluate.py --system whisper_mixture --model openai/whisper-tiny 
 - TitaNet and ECAPA need extra packages (`requirements-titanet.txt`, `speechbrain`) and were not run on the development laptop. WavLM is the tested speaker encoder.
 - `eval_dicow.py` was not run on the development laptop, where loading DiCoW's remote code was not permitted. Its mask construction is unit-tested.
 - Reverberation is applied to the summed mixture with one RIR.
+
+## Reproducing the final runs
+
+Updated 2026-11-28. These are the runs behind the final report, all trained on LibriSpeech 960 mixed on the fly (12,500 steps of 16 examples).
+
+| Run (`$EXP/<run>`) | Command | What it is |
+|---|---|---|
+| `prefix` | `run.sh train_prefix` | audio prefix, fixed 5 s enrollment |
+| `prefix_len1to10` | `run.sh train_len_ablation` | audio prefix, random 1-10 s enrollment (main model) |
+| `none`, `spk_wavlm` | `run.sh train_none`, `run.sh train_spk` | no conditioning, WavLM x-vector baselines |
+| `prefix_len1to10_rank` | `run.sh train_rank` | main recipe + ranking loss (`--aux ranking`) |
+| `prefix_len1to10_3spk` | `train.py ... --enroll-min 1 --enroll-max 10 --n-src-probs 2:0.7,3:0.3` | main recipe with 30% three-speaker mixtures |
+| `wavlm`, `prefix_fullft` | `run.sh train_wavlm`, `run.sh train_fullft` | WavLM front-end and its matched full fine-tuning control |
+| `prefix_aug_*`, `prefix_len1to10_aug_*` | `run.sh train_aug`, `train.py ... --aug mix_only\|both_shared\|both_indep` | noise and RIR augmentation on the fixed and the random recipe |
+| `ami_ft` | `run.sh ami_train_data`, `run.sh train_ami` | main model fine-tuned on the AMI training sessions |
+
+Every trained model is scored with `run.sh eval $EXP/<run>/best` (21 tests: enrollment controls, lengths, enrollment noise, Libri3Mix, AMI same and other session). The baselines use `run.sh eval_baselines`, the noise conditions `run.sh eval_perturbed`, the position and text-prompt tests `run.sh explore $EXP/prefix_len1to10/best`, and the zero-shot references `run.sh zeroshot`.
+
+Tools added for the final runs:
+
+- `scripts/context_cost.py` now packs whole utterances into each window (`--chunking pack`, the default). Fixed cuts (`--chunking cut`) end a filled 30 s window inside speech, where Whisper drops the last stretch, so they overstate the cost of the 30 s window.
+- `scripts/bootstrap_ci.py` gives 95% bootstrap intervals for TS-WER and selection accuracy, paired differences between two runs, and scores on a subset (`--subset-of`, e.g. the examples DiCoW was run on).
+- `scripts/feed_jobs.sh` feeds a task list (`scripts/final_tasks.txt`) to a queue that accepts one job per user, one short job at a time. `TSASR_SKIP_EXISTING=1` makes evaluations skip finished tests, so a long stage can span several jobs.
+- `scripts/pack_eval.py` copies the test lists, their audio and chosen checkpoints into one folder with movable paths, to run evaluations on another machine with identical results.

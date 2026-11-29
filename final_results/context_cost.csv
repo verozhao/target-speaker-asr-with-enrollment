@@ -1,3 +1,5 @@
 windowing,window (s),windows,WER,deletions,decode s
+whole utterances per window,30,716,2.99,0.47,108.80
+whole utterances per window,24.5,900,3.43,0.82,106.80
 fixed cuts (window can end inside speech),30,631,24.60,22.32,83.60
 fixed cuts (window can end inside speech),24.5,763,3.71,0.71,89.70

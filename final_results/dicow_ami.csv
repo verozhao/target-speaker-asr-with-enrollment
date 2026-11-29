@@ -1,0 +1,12 @@
+system,all windows,all CI low,all CI high,"1,779 windows","1,779 CI low","1,779 CI high",sel (all)
+"DiCoW v3.2 (oracle diarization, large-v3-turbo)",24.77,23.02,26.92,22.35,20.45,24.85,91.70
+"Whisper zero-shot, mixture only",79.50,76.26,82.90,71.06,67.16,75.17,55.26
+No conditioning + LoRA,115.73,108.95,122.48,,,,58.81
+WavLM x-vector + LoRA,91.53,85.38,97.51,77.91,71.46,84.96,68.10
+"Audio prefix + LoRA, fixed 5 s",89.97,84.17,95.87,80.57,74.02,87.42,68.63
+"Audio prefix + LoRA, random 1-10 s (main)",77.34,72.77,82.24,67.11,61.93,72.60,68.43
+Main + ranking loss,79.74,74.63,84.99,68.20,62.66,74.40,69.73
+Main + 30% three-speaker mixtures,68.15,64.16,72.73,62.08,57.23,67.35,72.47
+Main + AMI fine-tuning,33.57,30.86,36.65,25.51,23.00,28.13,87.77
+"Audio prefix + full fine-tuning, fixed 5 s",78.62,73.77,83.70,69.71,64.58,75.41,68.63
+"WavLM front-end + full fine-tuning, fixed 5 s",94.99,89.66,100.84,80.57,74.48,86.44,64.79

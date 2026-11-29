@@ -240,6 +240,25 @@ def main():
                         "DiCoW gets oracle diarization masks and has Libri2Mix in its training data.",
                         ["system", "TS-WER", "CI low", "CI high", "sel"], rows))
 
+    if R.hyps("dicow_ami_test_clean"):
+        sub = R.hyps(f"{M}_{AS}")
+        sub_ids = set(bci.load(sub)) if sub else None
+        d_all = R.ci("dicow_ami_test_clean")
+        d_sub = R.ci("dicow_ami_test_clean", sub_ids) if sub_ids else {}
+        rows = [["DiCoW v3.2 (oracle diarization, large-v3-turbo)", d_all["wer"], d_all["lo"], d_all["hi"],
+                 d_sub.get("wer"), d_sub.get("lo"), d_sub.get("hi"), d_all["sel"]]]
+        for run, name in [SYSTEMS[0]] + TRAINED:
+            c_all, c_sub = R.ci(f"{run}_{AA}") or {}, R.ci(f"{run}_{AS}") or {}
+            rows.append([name, c_all.get("wer"), c_all.get("lo"), c_all.get("hi"),
+                         c_sub.get("wer"), c_sub.get("lo"), c_sub.get("hi"), c_all.get("sel")])
+        md.append(write(a.out, "dicow_ami", "Comparison with DiCoW on AMI",
+                        f"TS-WER (%) on all {d_all['n']:,} AMI test windows and on the {d_sub.get('n', 0):,} windows of the "
+                        "same/other-session comparison (our systems with a same-session enrollment there), with 95% "
+                        "bootstrap intervals; selection accuracy (%) on all windows. DiCoW gets oracle diarization from "
+                        "the word timings and has AMI in its training data; our systems get only the enrollment.",
+                        ["system", "all windows", "all CI low", "all CI high", "1,779 windows", "1,779 CI low",
+                         "1,779 CI high", "sel (all)"], rows))
+
     b = f"{M}_{L2}"
     rows = [["mixture at the usual position", R.wer(b + "_fit10")],
             ["whole input shifted 2 s later", R.wer(b + "_fit10_lead2")],
